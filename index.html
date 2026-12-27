@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<头>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的记账本</title>
+<风格>
+*{box-sizing:border-box}
+正文{边距：0；背景：#f4f6fa；颜色：#222；font-family:Arial，"Microsoft Yahei"，无衬线}
+标头{background：#246bfe；颜色：白色；填充：25px20px30px；边框半径：0024px24px}
+标题 h2{margin:0 0 18px}
+.总计{font-size:30px；font-weight:bold}
+.Stats{显示：flex；间隙：12px；页边距顶部：20px}
+。stat{flex:1；背景：#ffffff25；填充：13px；边框半径：12px}
+.stat小的{display:block；margin-bottom:8px}
+主要的{padding:16px;max-width:600px;margin:auto}
+。卡片{背景：白色；边框半径：16px；填充：18px；底边距：15px；框阴影：02px12px#00000008}
+美国政府表示,
+输入，选择，按钮{font-size:16px；填充：12px；边框半径：9px；边框：1px实心#ddd；宽度：100%；边距：6px0}
+按钮{background：#246bfe；颜色：白色；边框：0；字体粗细：粗体}
+button.secondary{background:#edf2ff;颜色:#246bfe}
+.row{显示：flex；间隙：10px}
+.row>*{flex:1;min-width:0} 没有一个字符.
+。项目{显示：flex；对齐内容：空格之间；对齐项目：居中；填充：13px0；下边框：1px实心#eee}
+.item 小的{display:block;颜色:#888;margin-top:5px}
+.com{颜色：#16a36a；font-weight:bold}
+.expense{颜色：#ef5555；font-weight:bold}
+.Del{width:auto；填充：7px 10px；background：#fff0f0；颜色：#e44；margin-left:8px}标签：标签：标签：标签：标签：
+页脚{text-align:center;颜色:#999;font-size:12px;padding:20px}
+</风格>
+</头>
+<body>
+<页眉>
+<h2>📒 我的记账本</h2>
+<其他>当前总支出</其他>
+<其他 班级="总计" 身份标识="总计">¥0.00</其他>
+<其他 班级="stats">
+<其他 班级="stat"><小的>本月支出</小的><b 身份标识="month">¥0.00</b></其他>
+<其他 班级="stat"><小的>本月收入</小的><b 身份标识="收入">¥0.00</b></其他>
+</其他>
+</页眉>
+
+<主要的>
+<section 班级="卡">
+<h3>✍️ 添加一笔账单</h3>
+<其他 班级="行">
+<选择 身份标识="类型">
+<选项 价值="费用">支出</选项>
+<选项 价值="收入">收入</选项>
+</选择>
+<选择 身份标识="类别">
+<选项>餐饮</选项><选项>购物</选项>
+<选项>交通</选项><选项>住房</选项>
+<选项>娱乐</选项><选项>医疗</选项>
+<选项>生活缴费</选项><选项>工资</选项>
+<选项>其他</选项>
+</选择>
+</其他>
+<input 身份标识="金额" 类型="数字" 最小值="0.01" step="0.01" 占位符="请输入金额（人民币）">
+<input 身份标识="日期" 类型="日期">
+<input 身份标识="注意" 占位符="备注（可不填）">
+<button onclick="添加()">保存账单</button>
+</section>
+
+<section 班级="卡">
+<h3>📊 账单记录</h3>
+<其他 班级="行">
+<button 班级="secondary" onclick=选没有一个字符>全部</button>
+<button 班级="secondary" onclick="筛选="费用"的意思；render()">支出</button>
+<button 班级="secondary" onclick="筛选='收入'；提供()">收入</button>
+</其他>
+<其他 身份标识="list"></其他>
+<button 班级="secondary" onclick="exportCSV()">导出账单 CSV</button>
+</section>
+
+<section 班级="卡">
+<h3>📥 导入账单文件</h3>
+<p 风格="面部颜色：#888；字体大小：13px">后续可扩展微信、支付宝账单文件导入。</p>
+<input 类型="文件" 身份标识="csv" 接受=".csv">
+<button 班级="secondary" onclick="importCSV()">导入 CSV</button>
+</section>
+</主要的>
+
+<页脚>我的记账本 · 人民币 人民币元</页脚>
+
+<script>
+让 records=[];
+让 筛选='all';
+
+尝试{
+records=JSON.parse(localStorage.getItem('我的记录')||'[]');
+}赶上(e){records=[]}
+
+文档.getElementById('date').价值=
+新 日期().toISOString().slice(0,10);
+
+function 钱(n){
+返回 '¥'+数量(n).toFixed(2);
+}
+
+function 保存(){
+localStorage.setitem('我的记录',JSON.使字符串化(records));
+render();
+}
+
+function 添加(){
+让 金额=数量(文档.getElementById('金额').价值);
+让 类型=文档.getElementById('type').价值;
+让 类别=文档.getElementById('category').价值;
+让 日期=文档.getElementById('date').价值;
+让 笔记=文档.getElementById('注意事项').价值;
+
+如果(!金额||金额<=0||!日期){
+alert('请输入正确金额和日期');
+返回;
+}
+
+records.unshift({
+身份标识:日期.现在(),
+金额,类型,类别,日期,笔记
+});
+
+文档.getElementById('金额').价值='';
+文档.getElementById('注意事项').价值='';
+保存();
+alert('账单保存成功！');
+}
+
+function removeRecord(身份标识){
+如果(确认('确定删除这笔账单吗？')){
+records=records.筛选(r=>r.身份标识!==身份标识);
+保存();
+}
+}
+
+function render(){
+让 now现在新 日期();
+让 ym=现在.getFullYear()+'-'+String(现在.getMonth()+1).padStart(2,'0');
+让 费用=records.筛选(r=>r.类型==='expense');
+让 收入=records.筛选(r=>r.类型==='收入');
+
+让 总计=费用.减少((s,r)=>s+r.金额,0);
+让 monthOut=费用.筛选(r=>r.日期.startswith(ym)).减少((s,r)=>s+r.金额,0);
+让 monthIn=收入.筛选(r=>r.日期.startswith(ym)).减少((s,r)=>s+r.金额,0);
+
+文档.getElementById('total').textContent=钱(总计);
+文档.getElementById('month').textContent=钱(monthOut);
+文档.getElementById('收入').textContent=钱(monthIn);
+
+让 已显示=records.筛选(r=>筛选==='all'||r.类型===筛选);
+让 列表=文档.getElementById('list');
+
+如果(!已显示.长度){
+列表.innerHTML='<pstyle="color：#999；text-align:center；padding:25px">还没有账单记录</p>';
+返回;
+}
+
+列表.innerHTML=已显示.map(r=>`
+<其他 班级="item">
+<其他>
+<b>${r.类别}</b>
+<小的>${r.日期} · ${r.笔记||'无备注'}</小的>
+</其他>
+<其他 风格="显示：flex；对齐项目：居中">
+<跨度 班级="${r.类型==='收入'?'收入':${r.锁定==='收入'？'+'：'-'}${钱(r.数量)}}">
+${r.类型==='收入'?'+':'-'}${钱(r.金额)}
+</跨度>
+<button班级="del"onclick="removeRecord(${r.').join(")；})">删除</button>
+</其他>
+</其他>
+`).加入('');
+}
+
+function exportCSV(){让 exportCSV(){
+让行=[['日期'，'类型'，'分类'，'金额'，'备注']]；rows=[['日期','类型','分类','金额','备注']];
+records.foreach(r=>rows.push([
+r.日期,r.类型==='收入'?'收入':'支出',
+r.类别,r.金额,r.笔记
+]));
+让 csv='\uFEFF'+rows.map(row=>row.map(v=>
+'"'+String(v).replace(/"/g,'""')+'"'
+).加入(',')).加入('\n');
+让 blob=新 Blob([csv],{类型:'文本/csv；字符集=utf-8'});
+让 a=文档.createElement('a');
+a.href=网址.createObjectURL(blob);
+a.下载='我的记账账单.csv';
+a.单击();
+网址.revokeObjectURL(a.href);
+}
+
+function importCSV(){
+alert('CSV账单导入功能将在下一版完善，请先使用手动记账。');
+}
+
+render();
+</script>
+</body>
+</html>
